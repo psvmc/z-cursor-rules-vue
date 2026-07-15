@@ -1,0 +1,28 @@
+---
+description: 项目技术栈、路径别名、中文界面与包管理（导入后按实际项目调整版本与路径）
+alwaysApply: true
+---
+
+# 项目约定
+
+## 技术栈（按项目实际版本为准）
+
+- Vue 3：Composition API + `<script setup>`；Vue Router、Vite、TypeScript、Pinia
+- UI：Ant Design Vue、`@ant-design/icons-vue`；根组件 `a-config-provider` + `zh_CN`
+- 样式：Tailwind CSS v4（硬约束见 `tailwind-css`）
+- HTTP：基于 `fetch` 的客户端（常见路径 `src/api/httpClient.ts`、`src/api/http.ts`，以仓库为准）
+
+## 路径别名
+
+- 引用 `src` 下跨目录模块用 `@/`，避免 `../../` 深层相对路径；同目录/同功能内可用相对路径
+
+## 语言与交互
+
+- 界面文案以**中文**为主
+- 删除、退出等高风险操作使用 `Modal.confirm` 等显式确认
+
+## 包管理与验证
+
+- 包管理器用 `pnpm`（以 `packageManager` 字段为准）
+- 格式化：`pnpm format`；Lint 修复：`pnpm lint:fix`
+- 涉及类型、公共 API 或跨模块改动时，在项目根执行 `pnpm build` 验证

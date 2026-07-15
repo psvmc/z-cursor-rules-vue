@@ -1,0 +1,37 @@
+---
+description: API / Model / Auth 分层、HTTP 鉴权与新功能落位顺序
+globs: "src/api/**/*.{ts,js},src/model/**/*.{ts,js},src/auth/**/*.{ts,js},src/views/**/*.{vue,ts},src/components/**/*.{vue,ts}"
+alwaysApply: false
+---
+
+# 分层职责
+
+| 路径 | 用途 |
+|------|------|
+| `src/model/` | DTO、入参/出参、表格行类型；根 `index.ts` 聚合导出 |
+| `src/api/` | 仅 HTTP：客户端单例 + 按域拆分（如 `api/web/*.ts`） |
+| `src/auth/` | 会话存取、登录/登出、`isLoggedIn` |
+
+**禁止**：DTO 长期堆在 `api/*.ts`；在 `model` 里发 HTTP。
+
+## 新功能落位顺序
+
+1. `model` 定义或调整类型
+2. `api` 增加请求函数
+3. `views` / `components` 实现页面（类型 `@/model`，请求 `@/api`）
+
+## API
+
+```typescript
+import { http } from '@/api/http'
+import type { UserRow } from '@/model'
+```
+
+- 请求附加 `Authorization: Bearer`；401 清会话并跳转登录
+- 登录/注册等使用 `skipAuth: true`（或项目等价选项）
+- 新模块在对应 `index.ts` 中 `export *`
+
+## Auth
+
+- 会话优先 `sessionStorage`；读写删除使用 **try/catch**
+- 路由守卫调用 `isLoggedIn()` 时建议 try/catch，异常按未登录处理

@@ -1,0 +1,38 @@
+---
+description: Vue 页面/组件/布局：.vue + composable 拆分；存量 Less 不主动迁移
+globs: "src/views/**/*.{vue,ts,less},src/components/**/*.{vue,ts,less},src/layouts/**/*.{vue,ts,less},src/router/**/*.{ts,js}"
+alwaysApply: false
+---
+
+# 页面 / 组件结构
+
+## 新功能目录
+
+```text
+src/views/FeaturePage/
+  FeaturePage.vue    # 模板 + script setup + Tailwind class
+  FeaturePage.ts     # export function useFeaturePage() { ... }
+```
+
+`components/`、`layouts/` 同理：`Xxx.vue` + `Xxx.ts`（`useXxx`）。**新组件不含 `.less`**（样式见 `tailwind-css`）。
+
+## .vue 接入
+
+```vue
+<script setup lang="ts">
+import { useFeaturePage } from './FeaturePage'
+
+const { rows, loading, load } = useFeaturePage()
+</script>
+```
+
+路由指向目录内 `.vue`：
+
+```typescript
+component: () => import('@/views/FeaturePage/FeaturePage.vue')
+```
+
+## 存量代码
+
+- 已有 `.less` + `<style src="...">`：**保持原样**，仅在对应 `.less` 内调整
+- 不要主动将旧页面批量迁移为 Tailwind

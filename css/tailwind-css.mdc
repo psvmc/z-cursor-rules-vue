@@ -1,0 +1,48 @@
+---
+description: 新代码用 Tailwind CSS v4；!important 用后缀（h-10!）；存量 Less 不主动迁移
+globs: "**/*.{vue,css,less}"
+alwaysApply: false
+---
+
+# 样式：Tailwind CSS
+
+已集成 **Tailwind CSS v4**（`@tailwindcss/vite`）。**新页面/新组件**用工具类；**带 `.less` 的存量组件不要主动迁移**。
+
+## 新代码
+
+- 布局、间距、颜色、字体、圆角、阴影、响应式写在模板 `class` 中
+- 不要为新组件创建 `Xxx.less`，不要在 `<style>` 写大段自定义样式
+- 全局基础样式仅放在 `src/assets/css/style.css`（reset、body、`@theme` 等）
+
+## 存量代码
+
+- 已有 `.less` + `<style src="...">`：保持原样；修改时**只在对应 `.less` 内**调整
+- 不要批量删除、合并或把存量改写成 Tailwind（除非用户明确要求）
+
+## Important（v4 后缀）
+
+`!important` 写在**类名末尾**，禁止 v3 前缀 `!`：
+
+```vue
+<!-- ❌ -->
+<a-button class="!h-10 hover:!bg-brand-hover" />
+
+<!-- ✅ -->
+<a-button class="h-10! hover:bg-brand-hover!" />
+```
+
+- 工具类：`h-10!`、`border-none!`、`text-[#36b8a7]!`
+- 任意值：`min-w-37!`（尺寸类数字 = px÷4，如 1200px → `max-w-300`）
+- 变体：`hover:border-[#2ea890]!`、`md:px-6!`
+- 改动某文件中的 Tailwind 类时，顺带把该文件内残留的 `!` 前缀改为后缀
+
+## Ant Design Vue
+
+- 外层布局/间距用 Tailwind；组件用 `type`、`size` 等 props
+- 必须覆盖内部样式时，优先查官方 API，再用 `:deep()` 写最少 CSS
+
+## 主题
+
+- 构建：`tailwind.config.ts`（content、插件等）
+- 设计 token：`src/assets/css/style.css` 的 `@theme`（如 `text-brand`、`bg-surface-page`）
+- 避免 `@apply` 堆砌；仅在高度重复的组合上考虑
